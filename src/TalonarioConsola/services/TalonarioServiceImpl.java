@@ -1,45 +1,99 @@
 package TalonarioConsola.services;
 
-import java.util.LinkedList;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.List;
 
+import TalonarioConsola.Conexion.ConexionMySQL;
 import TalonarioConsola.model.Talonario;
 
-public class TalonarioServiceImpl implements ITalonarioService{
-	
-	//creando lista
-	List<Talonario> talonarios = null;
-	
-	public TalonarioServiceImpl() {
-		talonarios = new LinkedList<>();
-	}
+public class TalonarioServiceImpl implements ITalonarioService {
 
-	@Override
-	public boolean guardar(Talonario talonario) {
-	
-		talonarios.add(talonario);
-		
-		return true;
-	}
+    @Override
+    public boolean guardar(Talonario talonario) {
+        boolean hecho = false;
+        ConexionMySQL conexion = new ConexionMySQL();
+        Connection con = null;
+        PreparedStatement ps;
+
+        String sql = "INSERT INTO talonario(carnet, descripcion, fecha, estado) values(?,?,?,?)";
+
+        try {
+            con = conexion.getConexion();
+            ps = con.prepareStatement(sql);
+
+            ps.setString(1, talonario.getCarnet());
+            ps.setString(2, talonario.getDescripcion());
+            ps.setString(3, talonario.getFecha());
+            ps.setString(4, talonario.getEstado());
+
+            ps.execute();
+            hecho = true;
+
+        } catch (SQLException e) {
+            System.out.println(e);
+
+        } finally {
+            try {
+                con.close();
+            } catch (SQLException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+        }
+
+        return hecho;
+    }
 
 	@Override
 	public Talonario recuperar(Talonario talonario) {
-		return talonarios.get(0);
-	}
-	
-		
-		@Override
-		public List<Talonario> recuperarTalonarios() {
-		
-			return talonarios;
-		
-		
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 	@Override
-	public Talonario modificar(Talonario talonario) {
+	public List<Talonario> recuperarTalonarios() {
 		// TODO Auto-generated method stub
 		return null;
+	}
+
+	@SuppressWarnings("null")
+	@Override
+	public boolean modificar(Talonario talonario) {
+		 boolean hecho = false;
+	        ConexionMySQL conexion = new ConexionMySQL();
+	        Connection con = null;
+	        PreparedStatement ps;
+
+	        String sql = "UPDATE talonario set descripcion=?, fecha=?, estado=? WHERE carnet=?";
+
+	        try {
+	            con = conexion.getConexion();
+	            ps = con.prepareStatement(sql);
+
+	            ps.setString(1, talonario.getDescripcion());
+	            ps.setString(2, talonario.getFecha());
+	            ps.setString(3, talonario.getEstado());
+	            
+	            ps.setString(4, talonario.getCarnet());
+	            
+	            ps.executeUpdate();
+	            hecho = true;
+
+	        } catch (SQLException e) {
+	            System.out.println(e);
+
+	        } finally {
+	            try {
+	                con.close();
+	            } catch (SQLException e) {
+	                // TODO Auto-generated catch block
+	                e.printStackTrace();
+	            }
+	        }
+
+	        return hecho;
 	}
 
 	@Override
@@ -47,7 +101,4 @@ public class TalonarioServiceImpl implements ITalonarioService{
 		// TODO Auto-generated method stub
 		return false;
 	}
-
-	
-
 }
